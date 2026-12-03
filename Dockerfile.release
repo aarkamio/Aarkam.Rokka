@@ -1,24 +1,22 @@
 # =========================================================================
-# Aarkam Rokka Sovereign Storage Engine & Distributed Fabric (v1.0.3)
+# Aarkam Rokka Sovereign Storage Engine & Distributed Fabric (v1.0.5)
 # Production Container Image (Option A: Release Artifact Distribution)
 # Services: Aarkam.Rokka (Coordinator :57774/:7774) & Aarkam.Rokka.Gateway (:57772/:7772)
 # =========================================================================
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble AS runtime
 
 LABEL org.opencontainers.image.title="Aarkam Rokka Sovereign Storage Substrate" \
-      org.opencontainers.image.description="Stateless cluster control plane (Aarkam.Rokka), Raft consensus quorum, and line-rate storage gateway (Aarkam.Rokka.Gateway)" \
-      org.opencontainers.image.version="1.0.3" \
+      org.opencontainers.image.description="Cluster control plane (Aarkam.Rokka), Raft consensus quorum, and high-throughput storage gateway (Aarkam.Rokka.Gateway)" \
+      org.opencontainers.image.version="1.0.5" \
       org.opencontainers.image.vendor="Aarkam.IO" \
       org.opencontainers.image.licenses="Proprietary"
 
-# Install network utilities, OpenSSL PKI tools, certificates, and runtime prerequisites
+# Install essential runtime and network utilities (zero shell PKI generation)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     ca-certificates \
-    openssl \
     libsqlite3-0 \
     procps \
-    net-tools \
     iproute2 \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /var/lib/rokka/metadata \
@@ -40,9 +38,9 @@ RUN chmod +x /app/rokka-coordinator /app/rokka-gateway /app/install-rokka.sh /ap
 
 # Expose standard Rokka ports:
 # 7774:  Aarkam.Rokka Coordinator HTTP/2 (Internal gRPC & Health Probe)
-# 57774: Aarkam.Rokka Coordinator HTTPS (mTLS Control Plane & Raft Quorum)
+# 57774: Aarkam.Rokka Coordinator HTTPS (Control Plane & Raft Quorum)
 # 7772:  Aarkam.Rokka.Gateway HTTP (S3 REST & Ingestion Data Plane)
-# 57772: Aarkam.Rokka.Gateway HTTPS (Secure SigV4 S3 REST Gateway)
+# 57772: Aarkam.Rokka.Gateway HTTPS (Secure S3 REST Gateway)
 EXPOSE 7774 57774 7772 57772
 
 # Persistent state volumes

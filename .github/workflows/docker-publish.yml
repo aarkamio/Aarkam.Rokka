@@ -6,13 +6,13 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Image Version Tag (e.g. 1.0.3)'
+        description: 'Image Version Tag (e.g. 1.0.5)'
         required: true
-        default: '1.0.3'
+        default: '1.0.5'
       release_tag:
-        description: 'GitHub Release Tag to fetch binary from (e.g. rokka-v1.0.3)'
+        description: 'GitHub Release Tag to fetch binary from (e.g. rokka-v1.0.5)'
         required: false
-        default: 'rokka-v1.0.3'
+        default: 'rokka-v1.0.5'
 
 permissions:
   contents: read

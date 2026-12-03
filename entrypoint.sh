@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # =========================================================================
-# Aarkam Rokka Sovereign Storage Fabric Container Entrypoint (v1.0.3-GA)
+# Aarkam Rokka Sovereign Storage Fabric Container Entrypoint (v1.0.5-GA)
 # Services: Aarkam.Rokka (rokka-coordinator) & Aarkam.Rokka.Gateway (rokka-gateway)
 # Supports: ROKKA_ROLE = "all" (default), "coordinator", or "gateway"
+# Security: Pure process launcher — zero key generation, zero CA creation,
+#           and zero default secrets inside shell scripts.
 # =========================================================================
 
 set -Eeuo pipefail
@@ -17,28 +19,22 @@ GATEWAY_URL="${ROKKA_GATEWAY_URL:-https://rokka-gateway.aarkam:57772}"
 AARKAMCP_LOGIN_URL="https://aarkam.io/Administration/Auth/Login"
 AARKAMCP_SUBSCRIPTION_URL="https://aarkam.io/Administration/CurrentSubscription"
 
-# Query canonical hardware fingerprint directly from compiled binary (no crypto logic in shell)
-FOOTPRINT="$(/app/rokka-coordinator --fingerprint 2>/dev/null | head -n1 | tr -d '\r\n' || echo 'Run: /app/rokka-coordinator --fingerprint')"
-
-# Ensure Cluster Root CA exists for Zero-Trust Node Enrollment
+# Ensure persistent runtime directories exist
 SECURITY_DIR="/var/lib/rokka/security"
 META_DIR="/var/lib/rokka/metadata"
-mkdir -p "${SECURITY_DIR}" "${META_DIR}" /app/aarkam_metadata
-CA_PASS="${ROKKA_CLUSTER_CA_PASSWORD:-AARKAM_SOVEREIGN_CA_SECRET_PASSPHRASE}"
-export ROKKA_CLUSTER_CA_PASSWORD="${CA_PASS}"
+CATALOG_DIR="/var/lib/rokka/catalog"
+mkdir -p "${SECURITY_DIR}" "${META_DIR}" "${CATALOG_DIR}"
 
-if [[ ! -f "${META_DIR}/ca.pfx" ]] && command -v openssl >/dev/null 2>&1; then
-    openssl ecparam -name prime256v1 -genkey -noout -out "${SECURITY_DIR}/ca.key" 2>/dev/null
-    openssl req -new -x509 -sha256 -key "${SECURITY_DIR}/ca.key" -out "${SECURITY_DIR}/ca.crt" -days 3650 \
-        -subj "/CN=Aarkam Cluster Root CA/O=Aarkam Cluster/OU=Sovereign PKI" 2>/dev/null
-    openssl pkcs12 -export -out "${META_DIR}/ca.pfx" -inkey "${SECURITY_DIR}/ca.key" -in "${SECURITY_DIR}/ca.crt" \
-        -passout "pass:${CA_PASS}" 2>/dev/null
-    cp -f "${META_DIR}/ca.pfx" "${SECURITY_DIR}/ca.pfx"
-    cp -f "${META_DIR}/ca.pfx" "/app/aarkam_metadata/ca.pfx"
+# Sync operator-mounted Cluster Root CA into Coordinator metadata path if present (never generated here)
+if [[ -f "${SECURITY_DIR}/ca.pfx" && ! -f "${META_DIR}/ca.pfx" ]]; then
+    cp -f "${SECURITY_DIR}/ca.pfx" "${META_DIR}/ca.pfx"
 fi
 
+# Query canonical hardware fingerprint directly from compiled binary
+FOOTPRINT="$(/app/rokka-coordinator --fingerprint 2>/dev/null | head -n1 | tr -d '\r\n' || echo 'Run: /app/rokka-coordinator --fingerprint')"
+
 echo "=============================================================================="
-echo " Aarkam Rokka Sovereign Storage Fabric (v1.0.3-GA)"
+echo " Aarkam Rokka Sovereign Storage Fabric (v1.0.5-GA)"
 echo " Services: Aarkam.Rokka (Coordinator) & Aarkam.Rokka.Gateway (Gateway)"
 echo " Role: ${ROLE}"
 echo "------------------------------------------------------------------------------"
@@ -48,6 +44,26 @@ echo " Rokka Coordinator Footprint:    ${FOOTPRINT}"
 echo " AarkamCP (Customer Portal) Url: ${AARKAMCP_LOGIN_URL}"
 echo " AarkamCP Subscription Portal:   ${AARKAMCP_SUBSCRIPTION_URL}"
 echo "=============================================================================="
+
+# Advisory preflight notices for operator-provisioned PKI and environment variables
+case "${ROLE,,}" in
+    coordinator|aarkam.rokka|all|both|cluster)
+        if [[ ! -f "${SECURITY_DIR}/ca.pfx" && ! -f "${META_DIR}/ca.pfx" ]]; then
+            echo "[WARN] Cluster Root CA bundle (${SECURITY_DIR}/ca.pfx) not found. Mount your pre-provisioned PKI bundle into ${SECURITY_DIR}." >&2
+        fi
+        if [[ -z "${ROKKA_CLUSTER_CA_PASSWORD:-}" && -z "${ROKKA_CLUSTER_CA_PASSWORD_FILE:-}" ]]; then
+            echo "[WARN] ROKKA_CLUSTER_CA_PASSWORD (or ROKKA_CLUSTER_CA_PASSWORD_FILE) is not set." >&2
+        fi
+        ;;
+esac
+
+case "${ROLE,,}" in
+    gateway|aarkam.rokka.gateway|all|both|cluster)
+        if [[ -z "${ROKKA_MASTER_KEY:-}" && ! -f "/run/secrets/rokka_master_key" ]]; then
+            echo "[WARN] ROKKA_MASTER_KEY (or /run/secrets/rokka_master_key) is not set." >&2
+        fi
+        ;;
+esac
 
 case "${ROLE,,}" in
     coordinator|aarkam.rokka)
