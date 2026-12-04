@@ -17,7 +17,7 @@
 - **Cleaner, Reliable Node Registry Management**: Cluster node registration and removal now automatically normalize node codes, prevent malformed registrations, and cleanly resolve duplicate legacy node entries on startup.
 - **Unified Operator Sessions Across the Fabric**: Operator sessions initiated on Rokka Coordinator seamlessly work across the Coordinator, Gateway, and Abodi storage nodes when using **AM CLI `v1.0.5`**.
 - **Aligned Storage Engine Foundation (`Kdouja v1.0.7`)**: Updated Rokka Coordinator and Gateway components to align cleanly with **Aarkam Kdouja `v1.0.7`**.
-- **Security-Clean Installers & Container Entrypoint**: Removed all key/certificate generation and default secrets from shell installation scripts (`install-rokka.sh`, `install-rokka.ps1`) and the Docker container entrypoint (`entrypoint.sh`). All certificates and runtime credentials are now managed cleanly outside shell scripts, and hardware fingerprints are retrieved directly from the compiled binary.
+- **Compiled Security Bootstrap (`--init-security`) & Clean Installers**: Moved all security initialization and hardware fingerprinting strictly inside the compiled `rokka-coordinator` binary so installation scripts (`install-rokka.sh`, `install-rokka.ps1`) and the Docker entrypoint (`entrypoint.sh`) contain zero cryptographic or secret-generation code while keeping single-command installation seamless.
 - **Automatic Local Hostname Setup**: Installers automatically configure local `.aarkam` host resolution on single-host deployments (with opt-out via `--skip-hosts-entry` / `-SkipHostsEntry`).
 - **Refactored Documentation**: Updated product README, simplified step-by-step Installation Guide, and streamlined Docker deployment guide.
 

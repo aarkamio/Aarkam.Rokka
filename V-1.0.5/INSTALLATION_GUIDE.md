@@ -23,7 +23,7 @@ All release archives are **self-contained `.NET 10` bundles** requiring zero hos
 | **`Aarkam.Rokka.Gateway`** | **`57772`** | HTTPS | S3-compatible REST API & Key-Value data plane |
 | **`Aarkam.Rokka.Gateway`** | **`7772`** | HTTP | Internal VPC S3 REST API & liveness probe (`/health`) |
 
-> **Security Architecture:** The Rokka installers (`install-rokka.sh` and `install-rokka.ps1`) are pure deployment scripts. They never generate cryptographic keys, Root CAs, TLS certificates, or default passphrases. Pre-provisioned certificates can be staged with `--ca-pfx` / `--tls-pfx` (Linux) or `-CaPfxPath` / `-TlsPfxPath` (Windows), and runtime secrets are supplied through your environment file or secret manager.
+> **Security Architecture:** The Rokka installers (`install-rokka.sh` and `install-rokka.ps1`) contain **zero cryptographic or secret-generation code** in shell. All cluster keys, PKI bundles (`ca.pfx`, `rokka-server-tls.pfx`), and hardware fingerprints are initialized and managed strictly inside the compiled `rokka-coordinator` binary (`rokka-coordinator --init-security` and `--fingerprint`). You may also supply pre-provisioned enterprise PKI bundles via `--ca-pfx` / `--tls-pfx` (Linux) or `-CaPfxPath` / `-TlsPfxPath` (Windows).
 
 ---
 
@@ -39,22 +39,24 @@ chmod +x install-rokka.sh
 
 ### Step 2: Run the Installer
 ```bash
-# Deploy both Coordinator and Gateway (default role: All)
+# Seamless 1-command install (deploys binaries, invokes compiled --init-security, starts services)
+sudo ./install-rokka.sh
+
+# Optional: Specify custom cluster code or pre-provisioned enterprise PKI bundles
 sudo ./install-rokka.sh \
   --cluster-code "ARK-PROD-0001" \
   --ca-pfx "/secure/ca.pfx" \
   --tls-pfx "/secure/rokka-server-tls.pfx"
 
 # Optional: Deploy Coordinator only or Gateway only
-sudo ./install-rokka.sh --role Coordinator --ca-pfx "/secure/ca.pfx" --tls-pfx "/secure/rokka-server-tls.pfx"
-sudo ./install-rokka.sh --role Gateway --rokka-url "https://rokka-coordinator.aarkam:57774" --tls-pfx "/secure/rokka-server-tls.pfx"
+sudo ./install-rokka.sh --role Coordinator
+sudo ./install-rokka.sh --role Gateway --rokka-url "https://rokka-coordinator.aarkam:57774"
 ```
 
-### Step 3: Supply Runtime Environment Variables & Start Services
-Populate your operator-managed runtime secrets in `/etc/rokka/rokka.env` (file permissions `0600`, owned by `rokka:rokka`), then start and verify the services:
+### Step 3: Backup Recovery Keys & Verify Services
+Store the recovery keys printed by `rokka-coordinator --init-security` (persisted in `/etc/rokka/rokka.env`, mode `0600`) in your enterprise vault, then verify both services:
 
 ```bash
-sudo systemctl start Aarkam.Rokka Aarkam.Rokka.Gateway
 sudo systemctl status Aarkam.Rokka Aarkam.Rokka.Gateway
 
 # Verify local health endpoints
@@ -96,22 +98,24 @@ cd .\rokka-install
 
 ### Step 2: Run the Installer
 ```powershell
-# Deploy both Aarkam.Rokka and Aarkam.Rokka.Gateway Windows Services
+# Seamless 1-command install (deploys binaries, invokes compiled --init-security, starts services)
+.\install-rokka.ps1
+
+# Optional: Specify cluster code or pre-provisioned enterprise PKI bundles
 .\install-rokka.ps1 `
   -ClusterCode "ARK-PROD-0001" `
   -CaPfxPath "C:\Secure\ca.pfx" `
   -TlsPfxPath "C:\Secure\rokka-server-tls.pfx"
 
 # Optional: Coordinator-only or Gateway-only deployment
-.\install-rokka.ps1 -Role Coordinator -CaPfxPath "C:\Secure\ca.pfx" -TlsPfxPath "C:\Secure\rokka-server-tls.pfx"
-.\install-rokka.ps1 -Role Gateway -RokkaUrl "https://rokka-coordinator.aarkam:57774" -TlsPfxPath "C:\Secure\rokka-server-tls.pfx"
+.\install-rokka.ps1 -Role Coordinator
+.\install-rokka.ps1 -Role Gateway -RokkaUrl "https://rokka-coordinator.aarkam:57774"
 ```
 
-### Step 3: Supply Runtime Environment Variables & Start Services
-Configure your operator-managed runtime environment variables (`ROKKA_MASTER_KEY`, `ROKKA_WAL_ENCRYPTION_KEY`, `ROKKA_CLUSTER_CA_PASSWORD`, `ROKKA_CLUSTER_SECRET`, `Kestrel__Certificates__Default__Password`) at Machine scope via your secret management workflow, then start and verify the services:
+### Step 3: Backup Recovery Keys & Verify Services
+Store the recovery keys printed by `rokka-coordinator --init-security` in your enterprise vault, then verify both Windows Services:
 
 ```powershell
-Start-Service -Name "Aarkam.Rokka", "Aarkam.Rokka.Gateway"
 Get-Service -Name "Aarkam.Rokka", "Aarkam.Rokka.Gateway"
 
 # Verify local health endpoints

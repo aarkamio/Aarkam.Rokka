@@ -49,7 +49,7 @@
 docker pull aarkam/aarkam.rokka:v1.0.5
 ```
 
-> **Security Requirement:** All certificates (`ca.pfx`, `rokka-server-tls.pfx`) and runtime keys must be provisioned by your organization outside the container and injected via mounted volumes, Docker secrets, or a `.env` file. The container entrypoint never generates certificates or defaults secrets.
+> **Security Architecture:** All cluster keys, PKI bundles, and hardware fingerprints are managed strictly by the compiled `rokka-coordinator` binary (`--init-security` and `--fingerprint`) — zero cryptographic logic or hardcoded secrets exist in shell scripts. You may also override any key or mount pre-provisioned certificates in `/var/lib/rokka/security`.
 
 ### Option A: Docker Compose — Unified Container (`ROKKA_ROLE=all`, Default)
 
@@ -104,11 +104,12 @@ docker run -d \
 | `ROKKA_ROLE` | All | `all` (default), `coordinator`, or `gateway` |
 | `ROKKA_COORDINATOR_URL` | All | Coordinator HTTPS endpoint (`https://rokka-coordinator.aarkam:57774`) |
 | `ROKKA_GATEWAY_URL` | All / Gateway | Gateway HTTPS endpoint (`https://rokka-gateway.aarkam:57772`) |
-| `ROKKA_MASTER_KEY` | All / Gateway | Operator-provisioned 64-char hex key (or mount `/run/secrets/rokka_master_key`) |
-| `ROKKA_WAL_ENCRYPTION_KEY` | All | Operator-provisioned 64-char hex WAL key |
-| `ROKKA_CLUSTER_CA_PASSWORD` | All / Coordinator | Passphrase for mounted `ca.pfx` (or set `ROKKA_CLUSTER_CA_PASSWORD_FILE`) |
-| `ROKKA_CLUSTER_SECRET` | All | Operator-provisioned cluster secret |
-| `ROKKA_ACCESS_KEY_ID` | All / Gateway | S3 access key identifier (default: `rokka_admin`) |
+| `ROKKA_MASTER_KEY` | All / Gateway | Storage encryption key (optional override; auto-initialized by compiled binary if omitted) |
+| `ROKKA_WAL_ENCRYPTION_KEY` | All | Metadata WAL encryption key (optional override; auto-initialized by compiled binary if omitted) |
+| `ROKKA_CLUSTER_CA_PASSWORD` | All / Coordinator | Passphrase for Cluster CA / TLS bundles (optional override; auto-initialized if omitted) |
+| `ROKKA_CLUSTER_SECRET` | All | Cluster signing secret (optional override; auto-initialized if omitted) |
+| `ROKKA_ACCESS_KEY_ID` | All / Gateway | Unique S3 root access key ID (optional override; auto-generated `RKA...` ID if omitted) |
+| `ROKKA_SECRET_ACCESS_KEY` | All / Gateway | Dedicated S3 root signing secret, separate from `ROKKA_MASTER_KEY` (auto-initialized if omitted) |
 
 ---
 

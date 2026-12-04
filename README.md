@@ -35,14 +35,14 @@
 sha256sum -c SHA256SUMS.txt
 unzip rokka-v1.0.5-linux-x64.zip -d rokka-install
 cd rokka-install && chmod +x install-rokka.sh
-sudo ./install-rokka.sh --ca-pfx /secure/ca.pfx --tls-pfx /secure/rokka-server-tls.pfx
+sudo ./install-rokka.sh
 ```
 
 ### Windows Server x64
 ```powershell
 Expand-Archive -Path .\rokka-v1.0.5-win-x64.zip -DestinationPath .\rokka-install
 cd .\rokka-install
-.\install-rokka.ps1 -CaPfxPath "C:\Secure\ca.pfx" -TlsPfxPath "C:\Secure\rokka-server-tls.pfx"
+.\install-rokka.ps1
 ```
 
 ### Docker
