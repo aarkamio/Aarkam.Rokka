@@ -7,6 +7,7 @@
 | **Windows Server** | Windows Server 2022 / 2025, Windows 10/11 x64 (`install-rokka.ps1`) | **[Windows Server Installation Guide](INSTALLATION_GUIDE_WINDOWS.md)** |
 | **Linux (Bare-Metal / VM)** | Ubuntu 22.04/24.04 LTS, Debian 12+, RHEL / Rocky / AlmaLinux 9+ (`install-rokka.sh`) | **[Linux Production Installation Guide](INSTALLATION_GUIDE_LINUX.md)** |
 | **Containers** | Docker Engine 24+, Docker Compose v2, Air-Gapped Container Hosts | **[Containers Installation Guide](INSTALLATION_GUIDE_CONTAINERS.md)** |
+| **Multi-Language Clients** | Java, Go, Rust, Python, Node.js, AWS CLI, MinIO `mc` (S3 / REST KV / gRPC) | **[Multi-Language Client & Protocol Guide](CLIENT_INTEGRATION_GUIDE.md)** |
 
 ---
 
