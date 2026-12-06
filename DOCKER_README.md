@@ -1,11 +1,11 @@
 <div align="center">
 
-# Aarkam Rokka — Sovereign Distributed Storage Fabric (`v1.0.5`)
+# Aarkam Rokka — Sovereign Distributed Storage Fabric (`v1.0.6`)
 ### Cluster Control Plane (`Aarkam.Rokka`) & High-Throughput S3 / Key-Value Gateway (`Aarkam.Rokka.Gateway`)
 
-[![Version](https://img.shields.io/badge/version-v1.0.5--GA-blue.svg?style=for-the-badge&logo=semver)](https://github.com/aarkamio/Aarkam.Rokka)
-[![Docker Image](https://img.shields.io/badge/docker-aarkam%2Faarkam.rokka%3Av1.0.5-2496ED.svg?style=for-the-badge&logo=docker)](https://hub.docker.com/r/aarkam/aarkam.rokka)
-[![Abodi Node Agent](https://img.shields.io/badge/Aarkam.Abodi-v1.0.5-008080.svg?style=for-the-badge)](https://hub.docker.com/r/aarkam/aarkam.abodi)
+[![Version](https://img.shields.io/badge/version-v1.0.6--GA-blue.svg?style=for-the-badge&logo=semver)](https://github.com/aarkamio/Aarkam.Rokka)
+[![Docker Image](https://img.shields.io/badge/docker-aarkam%2Faarkam.rokka%3Av1.0.6-2496ED.svg?style=for-the-badge&logo=docker)](https://hub.docker.com/r/aarkam/aarkam.rokka)
+[![Abodi Node Agent](https://img.shields.io/badge/Aarkam.Abodi-v1.0.6-008080.svg?style=for-the-badge)](https://hub.docker.com/r/aarkam/aarkam.abodi)
 [![Kdouja Engine](https://img.shields.io/badge/Kdouja-v1.0.7-purple.svg?style=for-the-badge)](https://hub.docker.com/r/aarkam/aarkam.kdouja)
 [![Target OS](https://img.shields.io/badge/platform-Linux%20x64-333333.svg?style=for-the-badge&logo=linux)](https://github.com/aarkamio/Aarkam.Rokka)
 [![Air-Gapped](https://img.shields.io/badge/network-100%25%20Air--Gapped-darkgreen.svg?style=for-the-badge)](https://github.com/aarkamio/Aarkam.Rokka)
@@ -16,7 +16,7 @@
 
 ## 1. Overview
 
-**Aarkam Rokka (`v1.0.5`)** packages both the **Rokka Coordinator** (`Aarkam.Rokka`) and **Rokka Gateway** (`Aarkam.Rokka.Gateway`) into a single production-hardened container image. Use `ROKKA_ROLE` to run both services together (`all`, default) or deploy them as independent containers (`coordinator` and `gateway`).
+**Aarkam Rokka (`v1.0.6`)** packages both the **Rokka Coordinator** (`Aarkam.Rokka`) and **Rokka Gateway** (`Aarkam.Rokka.Gateway`) into a single production-hardened container image. Use `ROKKA_ROLE` to run both services together (`all`, default) or deploy them as independent containers (`coordinator` and `gateway`).
 
 ---
 
@@ -24,11 +24,11 @@
 
 | Component | Version / Tag | Container Image | Ports |
 | :--- | :---: | :--- | :---: |
-| **Aarkam Rokka Coordinator** | **`v1.0.5`** (`latest`) | `aarkam/aarkam.rokka:v1.0.5` | `57774`, `7774` |
-| **Aarkam Rokka Gateway** | **`v1.0.5`** (`latest`) | `aarkam/aarkam.rokka:v1.0.5` | `57772`, `7772` |
-| **Aarkam Abodi Node Agent** | **`v1.0.5`** (`latest`) | `aarkam/aarkam.abodi:v1.0.5` | `57775`, `57776`, `7775`, `7776` |
+| **Aarkam Rokka Coordinator** | **`v1.0.6`** (`latest`) | `aarkam/aarkam.rokka:v1.0.6` | `57774`, `7774` |
+| **Aarkam Rokka Gateway** | **`v1.0.6`** (`latest`) | `aarkam/aarkam.rokka:v1.0.6` | `57772`, `7772` |
+| **Aarkam Abodi Node Agent** | **`v1.0.6`** (`latest`) | `aarkam/aarkam.abodi:v1.0.6` | `57775`, `57776`, `7775`, `7776` |
 | **Aarkam Kdouja Engine** | **`v1.0.7`** (`latest`) | `aarkam/aarkam.kdouja:v1.0.7` | `57777`, `7777` |
-| **Aarkam AM CLI** | **`v1.0.5`** (`latest`) | `aarkam/aarkam.am:v1.0.5` | — |
+| **Aarkam AM CLI** | **`v1.0.6`** (`latest`) | `aarkam/aarkam.am:v1.0.6` | — |
 
 ---
 
@@ -46,7 +46,7 @@
 ## 4. Quick Start
 
 ```bash
-docker pull aarkam/aarkam.rokka:v1.0.5
+docker pull aarkam/aarkam.rokka:v1.0.6
 ```
 
 > **Security Architecture:** All cluster keys, PKI bundles, and hardware fingerprints are managed strictly by the compiled `rokka-coordinator` binary (`--init-security` and `--fingerprint`) — zero cryptographic logic or hardcoded secrets exist in shell scripts. You may also override any key or mount pre-provisioned certificates in `/var/lib/rokka/security`.
@@ -92,7 +92,7 @@ docker run -d \
   -e ROKKA_WAL_ENCRYPTION_KEY="<your-64-hex-wal-key>" \
   -e ROKKA_CLUSTER_CA_PASSWORD="<your-ca-passphrase>" \
   -e ROKKA_CLUSTER_SECRET="<your-cluster-secret>" \
-  aarkam/aarkam.rokka:v1.0.5
+  aarkam/aarkam.rokka:v1.0.6
 ```
 
 ---
@@ -124,7 +124,7 @@ curl -s http://127.0.0.1:7774/health
 curl -s http://127.0.0.1:7772/health
 ```
 
-After binding the cluster fingerprint in **AarkamCP** (`https://aarkam.io/Administration/CurrentSubscription`), apply your `.arkbundle` offline with **AM CLI `v1.0.5`**:
+After binding the cluster fingerprint in **AarkamCP** (`https://aarkam.io/Administration/CurrentSubscription`), apply your `.arkbundle` offline with **AM CLI `v1.0.6`**:
 
 ```bash
 am config set --endpoint "https://rokka-coordinator.aarkam:57774"

@@ -1,0 +1,6 @@
+112dda5fc1343bf426956696e01cd50eaf39b8130b0a3d2230870a36e43ba8cd  rokka-coordinator-v1.0.6-linux-x64.zip
+6acde74f4c7853bba3cc609242bab11973d899a4c57e2331887ce7f82ceaf40b  rokka-coordinator-v1.0.6-win-x64.zip
+c7fd302e9b6e97b04af28c7e5c0ecb8100f9a168ac450f07e8a82eb08c9bc736  rokka-gateway-v1.0.6-linux-x64.zip
+26054813f3c4457f06d0e18b07d97aa6f9dc7ea771d674d66fd4f4d736e6b70a  rokka-gateway-v1.0.6-win-x64.zip
+793f7f08d7a552717642e74fd7cb0e4ff053fa53e9d249d6c2f654505963051f  rokka-v1.0.6-linux-x64.zip
+1be721e7b21e360c6572eb4e0f7e46cc09f9e56d1ef1baf16fd48c82be4dfe3b  rokka-v1.0.6-win-x64.zip

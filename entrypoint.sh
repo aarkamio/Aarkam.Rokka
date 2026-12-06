@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =========================================================================
-# Aarkam Rokka Sovereign Storage Fabric Container Entrypoint (v1.0.5-GA)
+# Aarkam Rokka Sovereign Storage Fabric Container Entrypoint (v1.0.6-GA)
 # Services: Aarkam.Rokka (rokka-coordinator) & Aarkam.Rokka.Gateway (rokka-gateway)
 # Supports: ROKKA_ROLE = "all" (default), "coordinator", or "gateway"
 # Security: Delegates ALL key, PKI, and fingerprint operations strictly to the
@@ -25,7 +25,7 @@ CATALOG_DIR="/var/lib/rokka/catalog"
 ENV_VAULT="${SECURITY_DIR}/rokka.env"
 mkdir -p "${SECURITY_DIR}" "${META_DIR}" "${CATALOG_DIR}"
 
-# Delegate security initialization (missing keys & PKI) to the compiled binary
+# Delegate security initialization (missing keys, immutable ClusterCode & PKI) to the compiled binary
 if [[ -x "/app/rokka-coordinator" ]]; then
     /app/rokka-coordinator --init-security \
         --security-dir "${SECURITY_DIR}" \
@@ -48,12 +48,13 @@ fi
 FOOTPRINT="$(/app/rokka-coordinator --fingerprint 2>/dev/null | head -n1 | tr -d '\r\n' || echo 'Run: /app/rokka-coordinator --fingerprint')"
 
 echo "=============================================================================="
-echo " Aarkam Rokka Sovereign Storage Fabric (v1.0.5-GA)"
+echo " Aarkam Rokka Sovereign Storage Fabric (v1.0.6-GA)"
 echo " Services: Aarkam.Rokka (Coordinator) & Aarkam.Rokka.Gateway (Gateway)"
 echo " Role: ${ROLE}"
 echo "------------------------------------------------------------------------------"
 echo " Rokka Coordinator:              ${ROKKA_URL} (Ports: 57774 HTTPS / 7774 gRPC)"
 echo " Rokka Gateway:                  ${GATEWAY_URL} (Ports: 57772 HTTPS / 7772 HTTP)"
+echo " Cluster Code:                   ${ROKKA_CLUSTER_CODE:-${CLUSTER_CODE:-UNSET}}"
 echo " Rokka Coordinator Footprint:    ${FOOTPRINT}"
 echo " AarkamCP (Customer Portal) Url: ${AARKAMCP_LOGIN_URL}"
 echo " AarkamCP Subscription Portal:   ${AARKAMCP_SUBSCRIPTION_URL}"

@@ -1,6 +1,6 @@
 services:
   rokka:
-    image: ${DOCKER_REGISTRY-}aarkam/aarkam.rokka:v1.0.5
+    image: ${DOCKER_REGISTRY-}aarkam/aarkam.rokka:v1.0.6
     build:
       context: .
       dockerfile: Dockerfile.release
@@ -40,7 +40,7 @@ services:
       start_period: 10s
 
   aarkam-rokka-coordinator:
-    image: ${DOCKER_REGISTRY-}aarkam/aarkam.rokka:v1.0.5
+    image: ${DOCKER_REGISTRY-}aarkam/aarkam.rokka:v1.0.6
     profiles: ["split"]
     container_name: aarkam-rokka-coordinator
     hostname: rokka-coordinator.aarkam
@@ -69,7 +69,7 @@ services:
       start_period: 10s
 
   aarkam-rokka-gateway:
-    image: ${DOCKER_REGISTRY-}aarkam/aarkam.rokka:v1.0.5
+    image: ${DOCKER_REGISTRY-}aarkam/aarkam.rokka:v1.0.6
     profiles: ["split"]
     container_name: aarkam-rokka-gateway
     hostname: rokka-gateway.aarkam
